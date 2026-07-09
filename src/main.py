@@ -29,6 +29,7 @@ from .exapi_client import ExAPIClient
 from .llm_client import create_llm_client
 from .launcher import Launcher
 from .memory_store import create_memory_store
+from .tray import Tray
 
 
 def setup_logging() -> None:
@@ -93,10 +94,18 @@ def main() -> None:
         launcher = Launcher(llm_client, exapi_client)
         launcher.show()
 
-        logger.info("✅ 应用启动完成，等待用户操作...")
-        logger.info("   提示：关闭启动器窗口不会退出应用，请从系统托盘退出。")
+        # 9. 创建系统托盘
+        logger.info("📌 创建系统托盘...")
+        tray = Tray(app)
+        # 托盘信号连接：显示启动器 / 显示聊天
+        tray.show_launcher.connect(launcher.show)
+        tray.show_launcher.connect(launcher.raise_)
+        tray.show_chat.connect(launcher._on_chat_clicked)
 
-        # 9. 进入 Qt 事件循环
+        logger.info("✅ 应用启动完成，托盘已就绪")
+        logger.info("   右键托盘图标可退出应用")
+
+        # 10. 进入 Qt 事件循环
         loop.run_forever()
 
     # 10. 清理

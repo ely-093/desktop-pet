@@ -12,6 +12,7 @@ import logging
 
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
+    QApplication,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -87,6 +88,28 @@ class Launcher(QWidget):
         self._chat_btn.clicked.connect(self._on_chat_clicked)
 
         layout.addWidget(self._chat_btn)
+
+        # 退出按钮
+        quit_btn = QPushButton("退出")
+        quit_btn.setFixedSize(200, 36)
+        quit_btn.setStyleSheet("""
+            QPushButton {
+                background-color: transparent;
+                color: #CC4444;
+                border: 1px solid #DDD;
+                border-radius: 8px;
+                font-size: 12pt;
+            }
+            QPushButton:hover {
+                background-color: #FFEBEE;
+                border-color: #CC4444;
+            }
+            QPushButton:pressed {
+                background-color: #FFCDD2;
+            }
+        """)
+        quit_btn.clicked.connect(self._on_quit_clicked)
+        layout.addWidget(quit_btn)
         self.setLayout(layout)
 
     def _center_on_screen(self) -> None:
@@ -122,3 +145,9 @@ class Launcher(QWidget):
         event.ignore()
         self.hide()
         logger.debug("启动器窗口已隐藏")
+
+    def _on_quit_clicked(self) -> None:
+        """退出按钮点击处理：退出整个应用。"""
+        logger.info("用户通过启动器退出应用")
+        self.hide()
+        QApplication.instance().quit()
